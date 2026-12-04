@@ -12,20 +12,20 @@
             <tab>advanced</tab>
             <resource>Hryvinskyi_PageLayoutManager::config</resource>
 
-            <group id="entity_specific" translate="label" type="text" sortOrder="10" showInDefault="0" showInWebsite="0" showInStore="0">
-                <label>Entity Specific Layout Handle Management</label>
-                <comment><![CDATA[Control entity-specific layout handles to prevent cache bloat in multi-store environments.]]></comment>
+            <group id="entity_specific" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Entity-Specific Layout Handles</label>
+                <comment><![CDATA[Magento adds a layout handle for each product, category and CMS page, such as <code>catalog_product_view_id_42</code>, and keeps a separate layout cache entry for each of them. On a large catalog these entries fill the cache.]]></comment>
 
-                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
-                    <label>Allow Entity-Specific Layout Handles (when disabled, blocks all entity-specific layouts like *_id_*.xml)</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Allow Entity-Specific Layout Handles</label>
+                    <comment><![CDATA[<strong>Yes</strong>: Magento adds these handles for every page, as it does without this module; CMS pages keep the layout of the theme. <strong>No</strong>: the handles are not added, so a layout file or a widget set for one product, category or page is not applied.]]></comment>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <config_path>hryvinskyi_page_layout/entity_specific/enabled</config_path>
                 </field>
 
-                <field id="enabled_only_specific" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
-                    <label>Use Only Specific Validators: When enabled, the entity-specific layout will be added only for validated requests</label>
+                <field id="enabled_only_specific" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Keep Handles Allowed by Rules</label>
+                    <comment><![CDATA[<strong>Yes</strong>: a handle is added when a rule of an installed module allows it. <strong>No</strong>: no entity-specific handle is added.]]></comment>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <config_path>hryvinskyi_page_layout/entity_specific/enabled_only_specific</config_path>
                     <depends>
                         <field id="enabled">0</field>
                     </depends>

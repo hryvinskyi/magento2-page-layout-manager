@@ -6,45 +6,37 @@
   -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
-
-    <!-- Interface preferences -->
-    <preference for="Hryvinskyi\PageLayoutManager\Api\LayoutHandleConfigInterface"
-                type="Hryvinskyi\PageLayoutManager\Model\Config\LayoutHandleConfig"/>
-    <preference for="Hryvinskyi\PageLayoutManager\Api\ModificationResultInterface"
-                type="Hryvinskyi\PageLayoutManager\Model\ModificationResult"/>
-
-    <preference for="Hryvinskyi\PageLayoutManager\Api\LayoutHandleStrategyInterface"
-                type="Hryvinskyi\PageLayoutManager\Model\Strategy\ValidatorStrategy"/>
-
-    <!-- Plugin configuration -->
-    <type name="Magento\Framework\View\Result\Page">
-        <plugin name="hryvinskyi_layout_handle_manager"
-                type="Hryvinskyi\PageLayoutManager\Plugin\Framework\View\Result\Page\LayoutHandleManager"
-                sortOrder="10"/>
-    </type>
-
-    <!-- Disable entity-specific page layout for CMS pages -->
-    <type name="Magento\Cms\Helper\Page">
-        <plugin name="hryvinskyi_disable_entity_specific_cms_page_layout"
-                type="Hryvinskyi\PageLayoutManager\Plugin\Cms\Helper\Page\DisableEntitySpecificLayout"
-                sortOrder="10"/>
-    </type>
-
-    <!-- Force CMS Page layout getters to return null -->
-    <type name="Magento\Cms\Model\Page">
-        <plugin name="hryvinskyi_disable_page_layout_getters"
-                type="Hryvinskyi\PageLayoutManager\Plugin\Cms\Model\Page\DisablePageLayoutGetters"
-                sortOrder="10"/>
-    </type>
-
-    <!-- Configuration for request validators - other modules can add their own -->
-    <type name="Hryvinskyi\PageLayoutManager\Model\Strategy\ValidatorStrategy">
+    <preference for="Hryvinskyi\PageLayoutManager\Api\EntitySpecificHandleFilterInterface"
+                type="Hryvinskyi\PageLayoutManager\Model\EntitySpecificHandleFilter"/>
+    <preference for="Hryvinskyi\PageLayoutManager\Api\EntitySpecificHandleConfigInterface"
+                type="Hryvinskyi\PageLayoutManager\Model\EntitySpecificHandleConfig"/>
+    <preference for="Hryvinskyi\PageLayoutManager\Api\EntitySpecificHandleFactoryInterface"
+                type="Hryvinskyi\PageLayoutManager\Model\Data\EntitySpecificHandleFactoryAdapter"/>
+    <preference for="Hryvinskyi\PageLayoutManager\Api\Data\EntitySpecificHandleInterface"
+                type="Hryvinskyi\PageLayoutManager\Model\Data\EntitySpecificHandle"/>
+    <type name="Hryvinskyi\PageLayoutManager\Model\EntitySpecificHandleFilter">
         <arguments>
-            <argument name="requestValidators" xsi:type="array">
-                <!-- Example: Add your custom validators here -->
-                <!-- <item name="my_custom_validator" xsi:type="object">MyModule\Model\MyCustomValidator</item> -->
-            </argument>
+            <!--
+            Through a proxy, so the pool and its rules are built when the first handle is asked about: never while
+            every handle is allowed, and inside the plugin's guard, which keeps a pool that cannot be built from
+            failing the page.
+            -->
+            <argument name="rule" xsi:type="object">Hryvinskyi\PageLayoutManager\Model\EntitySpecificHandleRulePool\Proxy</argument>
         </arguments>
     </type>
-
+    <type name="Hryvinskyi\PageLayoutManager\Model\EntitySpecificHandleRulePool">
+        <arguments>
+            <!--
+            The rules that keep entity-specific handles. Another module adds a rule by adding an item, under a name of
+            its own, to this argument in its global etc/di.xml. An area di.xml (etc/frontend/di.xml, ...) that names
+            this argument replaces the whole list in that area instead of adding to it.
+            -->
+            <argument name="rules" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\View\Result\Page">
+        <plugin name="hryvinskyi_page_layout_manager_filter_entity_specific_handles"
+                type="Hryvinskyi\PageLayoutManager\Plugin\FilterEntitySpecificHandles"
+                sortOrder="10"/>
+    </type>
 </config>

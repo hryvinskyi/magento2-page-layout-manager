@@ -1,7 +1,7 @@
 {
     "name": "hryvinskyi/magento2-page-layout-manager",
-    "description": "Adobe Commerce / Magento 2 Performance optimisation module for avoid entity specific page cache bloat",
-    "version": "1.0.6",
+    "description": "Keeps the layout cache of Adobe Commerce / Magento 2 small: the layout handles Magento adds for each product, category and CMS page are not added, except the ones a rule of another module allows.",
+    "version": "2.0.0",
     "type": "magento2-module",
     "license": "MIT",
     "authors": [
@@ -12,10 +12,14 @@
         }
     ],
     "require": {
-        "php": ">=8.1",
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
         "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-cms": "*",
         "magento/module-config": "*",
-        "magento/module-cms": "*"
+        "magento/module-store": "*",
+        "magento/module-ui": "*",
+        "psr/log": "^1.0 || ^2.0 || ^3.0"
     },
     "autoload": {
         "files": [
